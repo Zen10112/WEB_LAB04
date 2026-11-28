@@ -1,5 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router';
+import GalleryApp from './GalleryApp.jsx';
+import './gallery.css';
 
 const container = document.getElementById('root');
 
@@ -9,8 +12,8 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <main>
-      <h1>Photo &amp; Evidence Gallery</h1>
-    </main>
+    <BrowserRouter>
+      <GalleryApp />
+    </BrowserRouter>
   </StrictMode>,
 );

@@ -11,8 +11,8 @@ Follow **Contract → Fail Test → Implement → Refactor**. Define observable 
 | Path | Screen | Behavior |
 | --- | --- | --- |
 | `/` | Gallery index | Provides links to the photo and evidence collections. |
-| `/gallery` | Photo collection | Renders photo tiles and opens a selected photo using `?photoId=`. |
-| `/evidence` | Evidence collection | Renders evidence tiles and opens a selected item using the same query contract. |
+| `/gallery` | Photo collection | Renders photo cards. The later URL and dialog tasks will open a selected photo using `?photoId=`. |
+| `/evidence` | Evidence collection | Renders illustrative evidence cards. The later URL and dialog tasks will use the same query contract. |
 | `*` | Not found | Provides a recovery link to the index. |
 
 Use a shared layout with React Router v7 `NavLink` and `Outlet`. Gallery links and direct URLs should resolve to the same route. Local dev and preview should serve the SPA entry point on a direct visit or refresh of either collection path.
@@ -35,11 +35,11 @@ type Photo = {
   alt: string;
   caption?: string;
   thumbnail: ImageAsset;
-  fullImage: ImageAsset;
+  fullImage?: ImageAsset;
 };
 ```
 
-Each item has a stable, unique, case-sensitive URL-safe ID and belongs to one collection. Use local asset paths, descriptive alt text for informative images, and intrinsic dimensions to reserve layout space. The catalog determines whether a requested item belongs to the active collection.
+Each item has a stable, unique, case-sensitive URL-safe ID and belongs to one collection. Use local asset paths, descriptive alt text for informative images, and intrinsic dimensions to reserve layout space. The gallery initially supplies only `thumbnail`; the dialog task will introduce full-image assets where needed. The catalog determines whether a requested item belongs to the active collection.
 
 ## URL query contract
 
@@ -59,8 +59,8 @@ Each item has a stable, unique, case-sensitive URL-safe ID and belongs to one co
 | --- | --- |
 | `GalleryAppLayout` | Shared navigation, main landmark, and `Outlet`. |
 | `GalleryIndex` | Links to both collections. |
-| `PhotoGalleryLayout` | Selects the route's collection, resolves `photoId`, owns URL updates, and coordinates the tile and dialog focus targets. |
-| `PhotoGrid` and `PhotoTile` | Render a responsive collection and expose labeled, keyboard-operable photo triggers. |
+| `PhotoGalleryLayout` | Selects the route's collection. In the URL and dialog tasks, it will resolve `photoId`, own URL updates, and coordinate focus. |
+| `PhotoGrid` and `PhotoCard` | Render a responsive list of captioned photos. The later dialog task adds keyboard-operable triggers. |
 | `PhotoDialog` | Renders a native HTML `<dialog>` opened with `showModal()`. Provides an accessible title, a close control, and the selected image and caption. |
 | `NotFound` | Presents a clear recovery path for an unmatched route. |
 
@@ -69,7 +69,7 @@ Each item has a stable, unique, case-sensitive URL-safe ID and belongs to one co
 | Task | Scope | First acceptance check |
 | --- | --- | --- |
 | 1. Route architecture | Implement shared layout, index, both collection paths, and the fallback. | Direct URLs and refreshes render the correct screen. Navigation exposes the current route. |
-| 2. Photo gallery | Add the local catalog, thumbnail metadata, and responsive collections. | Each collection shows its own tiles with meaningful image alternatives and working keyboard triggers. |
+| 2. Photo gallery | Add the local catalog, thumbnail metadata, and responsive collections. | Each collection shows its own cards with meaningful image alternatives. Every thumbnail loads from the local app. |
 | 3. URL synchronization | Resolve `photoId` with `useSearchParams` and establish navigation history. | A valid deep link selects its photo. A bad ID leaves the grid usable and preserves unrelated query parameters. |
 | 4. Native dialog | Synchronize `showModal()`, Escape, and the close button with the URL. | Opening, closing, Back/Forward, and refresh produce the expected selection without extra history entries. |
 | 5. Accessibility | Verify keyboard operation and WCAG 2.2 AA concerns in the gallery and dialog. | The modal has an accessible name, contains sequential focus while open, and restores focus to the trigger or a gallery heading on direct entry. |
