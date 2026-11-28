@@ -1,0 +1,44 @@
+:root {
+  color: #1c2835;
+  background: #f4f6f9;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+body { margin: 0; }
+a { color: #1d4e72; }
+:focus-visible { outline: 3px solid #22578b; outline-offset: 3px; }
+
+.skip-link {
+  position: absolute;
+  inset: .5rem auto auto .5rem;
+  padding: .5rem 1rem;
+  background: white;
+  transform: translateY(-150%);
+}
+
+.skip-link:focus { transform: none; }
+.site-header { background: white; border-bottom: 1px solid #c8d2dd; }
+
+.site-nav, main {
+  width: min(100% - 2rem, 64rem);
+  margin-inline: auto;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding-block: .75rem;
+}
+
+.site-nav a {
+  padding: .5rem .75rem;
+  border-radius: .25rem;
+}
+
+.site-nav [aria-current="page"] {
+  background: #e2edf5;
+  font-weight: 700;
+}
+
+main { padding-block: 2rem; }
