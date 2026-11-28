@@ -51,7 +51,7 @@ Use React Router v7 with a shared layout, `NavLink`, and `Outlet`. Direct URLs, 
 | Mongoose model | Data and constraints |
 | --- | --- |
 | `Profile` | Stable unique seed key, name, age, bio, local image path, and deck order. |
-| `Swipe` | One document for the default deck with a revision and ordered records containing profile reference, kind, operation ID, and undo metadata. Apply changes by matching the expected revision atomically on the single document. Derive the active history by excluding undone records. |
+| `Swipe` | Append one event per action, including undo. Events contain a deck ID, revision, operation ID, profile reference, kind, and an undo target when applicable. Unique indexes on deck and revision and on deck and operation ID protect concurrent inserts. Rebuild active history in revision order, popping the last action for each undo event. |
 | `Dossier` | Unique canonical `playerID`, display name, reference, topic, summary, comparison rows, and absolute `deadlineAt` stored as a Date. |
 | `Appeal` | Player ID, validated ground and statement, optional evidence URL, operation ID, and UTC submission time. Unique compound index on player ID and operation ID. |
 

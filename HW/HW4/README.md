@@ -15,15 +15,17 @@ Open `http://127.0.0.1:5176`. Run `npm run build` to type-check and build, then 
 
 Open `/swipe` to play with the local demo profiles. Focus the deck for keyboard shortcuts or use the visible buttons. The queue resets on reload. Run `npm test` in the frontend to check deck state transitions.
 
-## Start the backend scaffold
+## Start the backend
 
-From `HW/HW4/backend`, run:
+Start MongoDB Community Server on `127.0.0.1:27017`. From `HW/HW4/backend`, run:
 
 ```sh
 npm ci
+cp .env.example .env
+npm run seed
 npm run dev
 ```
 
-Express listens on `http://127.0.0.1:3004`. The scaffold has no API routes, so requests currently return 404. It starts independently of the frontend and MongoDB.
+On PowerShell, use `Copy-Item .env.example .env` if preferred. Express listens on `http://127.0.0.1:3004` and connects only to `mongodb://127.0.0.1:27017/lab04_hw4`. The default CORS origin is `http://127.0.0.1:5176`. For a frontend running on a different origin, update `FRONTEND_ORIGIN` before restarting Express.
 
-When persistence is assigned, copy `backend/.env.example` to `backend/.env` and use MongoDB Community Server at `mongodb://127.0.0.1:27017/lab04_hw4`. The example also sets the development frontend origin. API routes, models, and seed data are planned in the task decomposition. Dossier material will be illustrative classroom data.
+The seed inserts missing profiles and illustrative dossiers. New dossiers have a 30-day deadline from their first insertion. Reruns preserve existing fixtures and deadlines. Run `npm test` after seeding to exercise the HTTP API against the same local database. Tests use a separate deck and unique appeal operation IDs and retain their records. The frontend Swipe Deck still uses its local demo until the integration task.
