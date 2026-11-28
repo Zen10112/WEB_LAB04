@@ -1,9 +1,13 @@
 import { useEffect, useReducer, useState } from 'react';
-import { requestApi } from './api';
+import { ApiError, requestApi } from './api';
 
-type Response = { dossier: { deadlineAt: string }; serverNow: string };
-type Sample = { deadlineAt: string; serverNow: string; clientReceivedAtMs: number };
-type State = { sample?: Sample; pending: boolean; error?: string };
+export type Dossier = {
+  playerID: string; displayName: string; reference: string; topic: string; summary: string; deadlineAt: string;
+  comparisons: { policyReference: string; recommendedPenaltyDays: number; imposedPenaltyDays: number }[];
+};
+type Response = { dossier: Dossier; serverNow: string };
+type Sample = Response & { deadlineAt: string; clientReceivedAtMs: number };
+type State = { sample?: Sample; pending: boolean; error?: string; notFound?: boolean };
 
 export function useAppealClock(playerID: string) {
   const [state, setState] = useState<State>({ pending: true });
@@ -23,12 +27,15 @@ export function useAppealClock(playerID: string) {
         const { dossier, serverNow } = await requestApi<Response>(`/api/dossiers/${encodeURIComponent(playerID)}`, signal);
         if (signal.aborted) return;
         const deadlineAt = dossier?.deadlineAt;
-        if (!Number.isFinite(Date.parse(deadlineAt)) || !Number.isFinite(Date.parse(serverNow))) {
-          throw new Error('Invalid SLA clock response.');
+        if (dossier?.playerID !== playerID || !Array.isArray(dossier.comparisons)
+          || !Number.isFinite(Date.parse(deadlineAt)) || !Number.isFinite(Date.parse(serverNow))) {
+          throw new Error('Invalid dossier response.');
         }
-        setState({ sample: { deadlineAt, serverNow, clientReceivedAtMs: Date.now() }, pending: false });
-      } catch {
-        if (!signal.aborted) setState({ pending: false, error: 'The appeal deadline could not be verified. Retry to sync the clock.' });
+        setState({ sample: { dossier, deadlineAt, serverNow, clientReceivedAtMs: Date.now() }, pending: false });
+      } catch (failure) {
+        if (signal.aborted) return;
+        if (failure instanceof ApiError && failure.status === 404) setState({ pending: false, notFound: true });
+        else setState((previous) => ({ sample: previous.sample, pending: false, error: 'The dossier or appeal deadline could not be verified. Retry to sync.' }));
       } finally {
         if (active === controller) active = undefined;
       }

@@ -1,7 +1,7 @@
 import { Link, NavLink, Outlet, Route, Routes } from 'react-router';
 import FairPlayAppealPortal from './FairPlayAppealPortal.jsx';
 import SwipeDeck from './SwipeDeck.jsx';
-import { dossiers } from './dossiers.js';
+import { playerNames } from './dossiers.js';
 
 function AppLayout() {
   return (
@@ -11,7 +11,7 @@ function AppLayout() {
         <nav className="site-nav" aria-label="Main navigation">
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/swipe">Swipe Deck</NavLink>
-          {Array.from(dossiers, ([id, { displayName }]) => (
+          {Array.from(playerNames, ([id, displayName]) => (
             <NavLink key={id} to={`/dossier/${id}`}>{displayName}</NavLink>
           ))}
         </nav>

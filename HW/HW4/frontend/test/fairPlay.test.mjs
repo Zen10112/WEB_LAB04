@@ -18,14 +18,7 @@ test('shared routes show the correct player, accessible matrix, or fallback', as
   after(() => vite.close());
   const { default: App } = await vite.ssrLoadModule('/src/App.tsx');
   const render = (path) => renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [path] }, createElement(App)));
-  for (const [id, name, rule, delta] of [['himass', 'Himass', 'A', '+2'], ['tanvuu', 'TanVuu', 'B', '0']]) {
-    const html = render('/dossier/' + id);
-    assert.ok(html.includes(`<h1 id="dossier-title">${name} dossier</h1>`));
-    assert.match(html, /<caption>Disproportionality Derived Matrix<\/caption>/);
-    assert.ok(html.includes(`<th scope="row">Sample rule ${rule}</th>`));
-    assert.ok(html.includes(`<td>${delta}</td>`));
-    assert.match(html, /aria-current="page"/);
-  }
+  assert.match(render('/dossier/himass'), /Syncing appeal deadline/);
   assert.match(render('/dossier/unknown'), /<h1>Page not found<\/h1>/);
   assert.match(render('/swipe'), /Hẹn hò nhưng không yêu/);
 });

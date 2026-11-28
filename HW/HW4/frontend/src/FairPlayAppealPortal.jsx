@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
 import AppealPanel from './AppealPanel.jsx';
-import { computeMatrix, dossiers } from './dossiers.js';
+import { computeMatrix, playerNames } from './dossiers.js';
+import { useAppealClock } from './useAppealClock';
 import './fair-play.css';
 
-/** @param {{ dossierData: NonNullable<ReturnType<typeof dossiers.get>> }} props */
+/** @param {{ dossierData: import('./useAppealClock').Dossier }} props */
 function DossierView({ dossierData }) {
   const matrix = useMemo(() => computeMatrix(dossierData), [dossierData]);
 
@@ -48,15 +49,21 @@ function DossierView({ dossierData }) {
   );
 }
 
+/** @param {{ playerID: string, name: string, notFound: import('react').ReactNode }} props */
+function DossierSession({ playerID, name, notFound }) {
+  const clock = useAppealClock(playerID);
+  if (clock.notFound) return notFound;
+  return (
+    <>
+      {clock.sample ? <DossierView dossierData={clock.sample.dossier} /> : <h1>{name} dossier</h1>}
+      <AppealPanel playerID={playerID} clock={clock} />
+    </>
+  );
+}
+
 /** @param {{ notFound: import('react').ReactNode }} props */
 export default function FairPlayAppealPortal({ notFound }) {
   const { playerID } = useParams();
-  const dossierData = playerID ? dossiers.get(playerID) : undefined;
-  if (!playerID || !dossierData) return notFound;
-  return (
-    <>
-      <DossierView dossierData={dossierData} />
-      <AppealPanel key={playerID} playerID={playerID} />
-    </>
-  );
+  const name = playerID ? playerNames.get(playerID) : undefined;
+  return playerID && name ? <DossierSession key={playerID} playerID={playerID} name={name} notFound={notFound} /> : notFound;
 }

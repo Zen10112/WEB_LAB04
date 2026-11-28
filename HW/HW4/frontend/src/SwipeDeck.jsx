@@ -1,9 +1,10 @@
-import { useReducer, useRef } from 'react';
-import { getDeck, updateHistory } from './swipeState.js';
+import { useRef } from 'react';
+import { getDeck } from './swipeState.js';
+import { useSwipeDeck } from './useSwipeDeck';
 import './swipe-deck.css';
 
-/** @typedef {import('./swipeState.js').SwipeKind | 'UNDO'} Intent */
-/** @typedef {typeof import('./swipeState.js').profiles[number]} Profile */
+/** @typedef {import('./useSwipeDeck').SwipeKind | 'UNDO'} Intent */
+/** @typedef {import('./useSwipeDeck').Profile} Profile */
 
 /** @type {{ key: string, kind: Intent, label: string }[]} */
 const controls = [
@@ -42,7 +43,7 @@ function ProfileCard({ profile, onAction }) {
   return (
     <article className="swipe-card" onPointerDown={start} onPointerUp={finish}
       onPointerCancel={cancel} onLostPointerCapture={cancel}>
-      <img src={`${import.meta.env.BASE_URL}profiles/${profile.id}.webp`}
+      <img src={profile.imageUrl}
         alt={`Chân dung minh họa của ${profile.name}`} draggable={false} />
       <div>
         <h3>{profile.name}, {profile.age} tuổi</h3>
@@ -53,18 +54,20 @@ function ProfileCard({ profile, onAction }) {
 }
 
 export default function SwipeDeck() {
-  const [history, dispatch] = useReducer(updateHistory, []);
-  const { queue, score } = getDeck(history);
+  const stage = useRef(/** @type {HTMLElement | null} */ (null));
+  const { data, pending, error, retry, swipe, undo } = useSwipeDeck();
+  const { queue, score } = getDeck(data?.profiles ?? [], data?.snapshot.history ?? []);
   const [current, ...upcoming] = queue;
 
   /** @param {Intent} kind */
   function available(kind) {
-    return kind === 'UNDO' ? history.length > 0 : Boolean(current);
+    return kind === 'UNDO' ? Boolean(undo) : Boolean(current && swipe);
   }
 
   /** @param {Intent} kind */
   function act(kind) {
-    if (available(kind)) dispatch({ expected: history, kind });
+    if (kind === 'UNDO') undo?.();
+    else if (current) swipe?.(current.id, kind);
   }
 
   /** @param {import('react').KeyboardEvent<HTMLElement>} event */
@@ -81,10 +84,16 @@ export default function SwipeDeck() {
     <section className="hw4-swipe" lang="vi" aria-labelledby="swipe-title">
       <h1 id="swipe-title">Hẹn hò nhưng không yêu</h1>
       <div className="swipe-layout">
-        <section className="swipe-panel" tabIndex={0} onKeyDown={handleKeyDown}
+        <section ref={stage} className="swipe-panel" tabIndex={0} onKeyDown={handleKeyDown}
           aria-labelledby="swipe-current" aria-describedby="swipe-shortcuts">
           <h2 id="swipe-current">Hồ sơ hiện tại</h2>
-          {current ? <ProfileCard key={current.id} profile={current} onAction={act} /> : <p>Bạn đã xem hết hồ sơ.</p>}
+          {current ? <ProfileCard key={current.id} profile={current} onAction={act} /> : data && <p>Bạn đã xem hết hồ sơ.</p>}
+          {pending && <p role="status">{data ? 'Đang đồng bộ bộ thẻ…' : 'Đang tải hồ sơ…'}</p>}
+          {error && <p role="alert">{error}</p>}
+          {retry && <button className="deck-retry" type="button" onClick={() => {
+            stage.current?.focus();
+            retry();
+          }}>Thử lại</button>}
           <div className="swipe-controls" role="group" aria-label="Thao tác với thẻ">
             {controls.map(({ key, kind, label }) => (
               <button type="button" key={kind} lang="en" aria-disabled={!available(kind)}

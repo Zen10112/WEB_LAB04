@@ -32,6 +32,7 @@ const mockCase = (playerID, now = Date.now(), deadline = now + 60_000) => ({
   dossier: {
     playerID, displayName: players[playerID], reference: 'TEST-' + playerID, topic: 'Workflow',
     summary: 'Illustrative classroom API case.', deadlineAt: new Date(deadline).toISOString(),
+    comparisons: [{ policyReference: 'API sample ' + playerID, recommendedPenaltyDays: 3, imposedPenaltyDays: playerID === 'himass' ? 5 : 3 }],
   },
   serverNow: new Date(now).toISOString(),
 });
@@ -105,7 +106,7 @@ test('a failed dossier read offers a retry without losing route identity', async
     }
   });
   assert.equal(title(container), 'Himass dossier');
-  assert.equal(container.querySelector('[role=alert]').textContent, 'The appeal deadline could not be verified. Retry to sync the clock.');
+  assert.equal(container.querySelector('[role=alert]').textContent, 'The dossier or appeal deadline could not be verified. Retry to sync.');
   await click(container, 'main button');
   assert.equal(title(container), 'Himass dossier');
   assert.equal(calls.filter(({ pathname }) => pathname === '/api/dossiers/himass').length, 2);
@@ -130,6 +131,8 @@ test('a direct appeal renders accessible fields and validates before sending onl
     if (method === 'POST') return new Promise((resolve) => { finishSubmission = resolve; });
   });
   assert.equal(title(container), 'TanVuu dossier');
+  assert.equal(container.querySelector('tbody th[scope=row]').textContent, 'API sample tanvuu');
+  assert.equal(container.querySelector('tbody td:last-child').textContent, '0');
   assert.equal(container.querySelector('[aria-labelledby="appeal-title"] h3').id, 'appeal-title');
   for (const control of container.querySelectorAll('input, textarea, select')) assert.equal(control.labels.length, 1);
   assert.equal(container.querySelector('pre'), null);
