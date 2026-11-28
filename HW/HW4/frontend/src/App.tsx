@@ -12,7 +12,7 @@ function AppLayout() {
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/swipe">Swipe Deck</NavLink>
           {Array.from(playerNames, ([id, displayName]) => (
-            <NavLink key={id} to={`/dossier/${id}`}>{displayName}</NavLink>
+            <NavLink key={id} to={`/dossier/${id}`} caseSensitive>{displayName}</NavLink>
           ))}
         </nav>
       </header>

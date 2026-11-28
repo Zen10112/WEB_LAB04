@@ -107,8 +107,10 @@ test('a failed dossier read offers a retry without losing route identity', async
   });
   assert.equal(title(container), 'Himass dossier');
   assert.equal(container.querySelector('[role=alert]').textContent, 'The dossier or appeal deadline could not be verified. Retry to sync.');
+  container.querySelector('main button').focus();
   await click(container, 'main button');
   assert.equal(title(container), 'Himass dossier');
+  assert.equal(document.activeElement.id, 'appeal-window');
   assert.equal(calls.filter(({ pathname }) => pathname === '/api/dossiers/himass').length, 2);
 });
 

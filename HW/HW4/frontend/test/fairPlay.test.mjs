@@ -20,5 +20,8 @@ test('shared routes show the correct player, accessible matrix, or fallback', as
   const render = (path) => renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [path] }, createElement(App)));
   assert.match(render('/dossier/himass'), /Syncing appeal deadline/);
   assert.match(render('/dossier/unknown'), /<h1>Page not found<\/h1>/);
+  const uppercase = render('/dossier/HIMASS');
+  assert.match(uppercase, /<h1>Page not found<\/h1>/);
+  assert.doesNotMatch(uppercase, /aria-current="page"/);
   assert.match(render('/swipe'), /Hẹn hò nhưng không yêu/);
 });
