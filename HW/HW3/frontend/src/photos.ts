@@ -4,6 +4,7 @@ export const categoryLabels: Record<Category, string> = {
   mountains: 'Mountains', coast: 'Coast', forest: 'Forest', wayfinding: 'Wayfinding', water: 'Water', soil: 'Soil',
 };
 type ImageAsset = { src: string; width: number; height: number };
+type ThumbnailAsset = ImageAsset & { srcSet: string };
 
 export type Photo = {
   id: string;
@@ -12,11 +13,11 @@ export type Photo = {
   title: string;
   alt: string;
   caption?: string;
-  thumbnail: ImageAsset;
+  thumbnail: ThumbnailAsset;
   fullImage?: ImageAsset;
 };
 
-const catalog: Omit<Photo, 'thumbnail'>[] = [
+const catalog: Omit<Photo, 'thumbnail' | 'fullImage'>[] = [
   {
     id: 'ridge-at-first-light', collection: 'photos', category: 'mountains', title: 'Ridge at first light',
     alt: 'The rising sun lights fog between forested mountain ridges.',
@@ -49,7 +50,16 @@ const catalog: Omit<Photo, 'thumbnail'>[] = [
   },
 ];
 
-export const photos: Photo[] = catalog.map((photo) => ({
-  ...photo,
-  thumbnail: { src: `${import.meta.env.BASE_URL}media/${photo.id}.webp`, width: 1536, height: 1024 },
-}));
+export const photos: Photo[] = catalog.map((photo) => {
+  const imagePath = `${import.meta.env.BASE_URL}media/${photo.id}`;
+  return {
+    ...photo,
+    thumbnail: {
+      src: `${imagePath}-480.avif`,
+      srcSet: `${imagePath}-480.avif 480w, ${imagePath}-960.avif 960w`,
+      width: 480,
+      height: 320,
+    },
+    fullImage: { src: `${imagePath}.avif`, width: 1296, height: 864 },
+  };
+});

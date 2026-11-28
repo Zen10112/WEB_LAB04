@@ -36,12 +36,12 @@ type Photo = {
   title: string;
   alt: string;
   caption?: string;
-  thumbnail: ImageAsset;
+  thumbnail: ImageAsset & { srcSet: string };
   fullImage?: ImageAsset;
 };
 ```
 
-Each item has a stable, unique, case-sensitive URL-safe ID and belongs to one collection. Use local asset paths, descriptive alt text for informative images, and intrinsic dimensions to reserve layout space. The lightbox uses `fullImage` when provided and otherwise uses the existing local image. The catalog determines whether a requested item belongs to the active collection.
+Each item has a stable, unique, case-sensitive URL-safe ID and belongs to one collection. Use local asset paths, descriptive alt text for informative images, and intrinsic dimensions to reserve layout space. Thumbnail candidates share one aspect ratio and must match their declared width descriptors. The lightbox adds `fullImage` to its responsive candidates when provided. The catalog determines whether a requested item belongs to the active collection.
 
 ## URL query contract
 

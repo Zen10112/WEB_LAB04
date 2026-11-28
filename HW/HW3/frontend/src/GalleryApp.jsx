@@ -47,7 +47,16 @@ function GalleryIndex() {
           <Link className="collection-link" to="/evidence">View evidence</Link>
         </div>
       </div>
-      <img className="overview-image" src={thumbnail.src} alt={alt} width={thumbnail.width} height={thumbnail.height} />
+      <img
+        className="overview-image"
+        src={thumbnail.src}
+        srcSet={thumbnail.srcSet}
+        sizes="(max-width: 53rem) calc(100vw - 2rem), (max-width: 75rem) calc(54.55vw - 1.09rem), 40rem"
+        alt={alt}
+        width={thumbnail.width}
+        height={thumbnail.height}
+        fetchPriority="high"
+      />
     </section>
   );
 }

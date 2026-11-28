@@ -9,10 +9,13 @@ const collections = {
   evidence: { title: 'Evidence', description: 'Illustrative field records for classroom use.' },
 };
 
+const thumbnailSizes = '(max-width: 35rem) calc(100vw - 2rem), (max-width: 53rem) calc(50vw - 1.5rem), (max-width: 75rem) calc(33.33vw - 1.33rem), 24rem';
+
 /** @param {{ photo: import('./photos').Photo, to: import('react-router').To, state: object, replace: boolean,
+ * isFirst: boolean,
  * onActivate: (photoId: string, element: HTMLAnchorElement) => void }} props */
-function PhotoCard({ photo, to, state, replace, onActivate }) {
-  const { src, width, height } = photo.thumbnail;
+function PhotoCard({ photo, to, state, replace, isFirst, onActivate }) {
+  const { src, srcSet, width, height } = photo.thumbnail;
 
   /** @param {import('react').MouseEvent<HTMLAnchorElement>} event */
   function rememberTrigger(event) {
@@ -22,7 +25,17 @@ function PhotoCard({ photo, to, state, replace, onActivate }) {
 
   return (
     <figure className="photo-card" id={photo.id}>
-      <img src={src} alt={photo.alt} width={width} height={height} decoding="async" />
+      <img
+        src={src}
+        srcSet={srcSet}
+        sizes={thumbnailSizes}
+        alt={photo.alt}
+        width={width}
+        height={height}
+        loading={isFirst ? 'eager' : 'lazy'}
+        fetchPriority={isFirst ? 'high' : undefined}
+        decoding="async"
+      />
       <figcaption>
         <h2><Link to={to} state={state} replace={replace} onClick={rememberTrigger} aria-haspopup="dialog">{photo.title}</Link></h2>
         {photo.caption && <p>{photo.caption}</p>}
@@ -93,7 +106,7 @@ export default function PhotoGalleryLayout({ collection }) {
         ))}
       </nav>
       <ul className="photo-grid" role="list">
-        {items.map((photo) => {
+        {items.map((photo, index) => {
           const params = new URLSearchParams(cleanParams);
           params.set('photoId', photo.id);
           return (
@@ -102,6 +115,7 @@ export default function PhotoGalleryLayout({ collection }) {
                 photo={photo}
                 to={toLocation(params)}
                 replace={Boolean(selectedPhoto)}
+                isFirst={index === 0}
                 state={{ galleryPhotoOrigin: selectedPhoto ? openedFrom : createPath(closedLocation) }}
                 onActivate={(photoId, element) => { triggerRef.current = { photoId, element }; }}
               />

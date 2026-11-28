@@ -57,7 +57,15 @@ export default function PhotoDialog({ photo, fromGallery, onRequestClose, trigge
     >
       {photo && image && (
         <div className="photo-dialog-content">
-          <img src={image.src} alt={photo.alt} width={image.width} height={image.height} />
+          <img
+            src={image.src}
+            srcSet={photo.fullImage ? `${photo.thumbnail.srcSet}, ${image.src} ${image.width}w` : photo.thumbnail.srcSet}
+            sizes="(max-width: 35rem) calc(100vw - 2rem), (max-width: 60rem) calc(60vw - 1.2rem), 34.8rem"
+            alt={photo.alt}
+            width={image.width}
+            height={image.height}
+            fetchPriority="high"
+          />
           <div className="photo-dialog-details">
             <h2 id="selected-photo-title">{photo.title}</h2>
             {photo.caption && <p id="selected-photo-caption">{photo.caption}</p>}

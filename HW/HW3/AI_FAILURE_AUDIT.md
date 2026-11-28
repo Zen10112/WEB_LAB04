@@ -48,3 +48,13 @@ No new verified AI-generated failures were identified. The four new contract tes
 - In Chrome headless, axe-core 4.14.1 reported zero violations for WCAG 2.0–2.2 A/AA tagged rules across 12 scans. The scans covered Overview, Photos, Evidence, 404, and an open dialog in each collection at 1200 and 320 CSS px. Checks covered landmarks, headings, accessible names, and text contrast. The gallery has no icon-only controls.
 - Chrome keyboard checks verified the skip link, sequential Tab and Shift+Tab navigation, visible card focus, Enter to open each of the six cards, and Escape to close and restore trigger focus. The dialog exposed a name and description, focused its close button on entry, kept keyboard focus off the background, and restored focus to the collection heading after direct entry. The six image descriptions were reviewed against the rendered photos.
 - Manual checks still needed include screen-reader announcements and reading order, browser zoom and OS text settings on real devices, and visible focus and contrast in forced-colors mode. The automated results cover the tested states and do not establish WCAG 2.2 AA conformance.
+
+## HW3-04 — Gallery tiles downloaded full-size originals
+
+- **Category** — Image transfer and loading priority
+- **Affected files** — [photos.ts](frontend/src/photos.ts) and [PhotoGalleryLayout.jsx](frontend/src/PhotoGalleryLayout.jsx)
+- **Original AI output** — The catalog set each `thumbnail` to the 1536×1024 source. Cards rendered that asset with no `srcSet` or lazy-loading attribute.
+- **Evidence** — Lighthouse 13.6.0 recorded three full-size WebP requests and 1,042,844 image bytes on mobile `/gallery`. Its Performance score was 81, with LCP at 5.18 s. Mobile `/evidence` transferred 1,077,300 image bytes and scored 80.
+- **Engineering fix** — Encode responsive AVIF thumbnails, retain explicit dimensions, use native lazy loading after the first card, and give the lightbox a larger candidate only when open.
+- **Verification** — The same mobile profile measured 190,691 image bytes and 98/100 on `/gallery`, and 201,253 image bytes and 99/100 on `/evidence`. Desktop `/gallery` scored 100/100. CLS was 0 in every measured state.
+- **Status** — Detected & Fixed
