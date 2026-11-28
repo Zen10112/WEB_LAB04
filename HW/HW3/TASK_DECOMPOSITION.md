@@ -11,7 +11,7 @@ Follow **Contract → Fail Test → Implement → Refactor**. Define observable 
 | Path | Screen | Behavior |
 | --- | --- | --- |
 | `/` | Gallery index | Provides links to the photo and evidence collections. |
-| `/gallery` | Photo collection | Filters photo cards by `category` and shows the selection from `photoId` inline. |
+| `/gallery` | Photo collection | Filters photo cards by `category` and shows the selection from `photoId` in the native lightbox. |
 | `/evidence` | Evidence collection | Uses the same query contract for illustrative evidence cards. |
 | `*` | Not found | Provides a recovery link to the index. |
 
@@ -41,7 +41,7 @@ type Photo = {
 };
 ```
 
-Each item has a stable, unique, case-sensitive URL-safe ID and belongs to one collection. Use local asset paths, descriptive alt text for informative images, and intrinsic dimensions to reserve layout space. The gallery initially supplies only `thumbnail`; the dialog task will introduce full-image assets where needed. The catalog determines whether a requested item belongs to the active collection.
+Each item has a stable, unique, case-sensitive URL-safe ID and belongs to one collection. Use local asset paths, descriptive alt text for informative images, and intrinsic dimensions to reserve layout space. The lightbox uses `fullImage` when provided and otherwise uses the existing local image. The catalog determines whether a requested item belongs to the active collection.
 
 ## URL query contract
 
@@ -51,12 +51,12 @@ Each item has a stable, unique, case-sensitive URL-safe ID and belongs to one co
 | A single recognized `category` | Filter this collection. Photos uses `mountains`, `coast`, and `forest`. Evidence uses `wayfinding`, `water`, and `soil`. |
 | `category` is empty, duplicated, or unavailable in this collection | Display all items in this collection and remove that parameter using history replacement. |
 | `photoId` absent | Render the collection without a selected photo view. |
-| Exactly one `photoId` matches an item visible in the current collection and category | Show that item inline. Direct visits, refreshes, and browser Back/Forward restore the selection from the URL. |
+| Exactly one `photoId` matches an item visible in the current collection and category | Show that item in the native lightbox. Direct visits, refreshes, and browser Back/Forward restore the selection from the URL. |
 | `photoId` is empty, duplicated, unknown, or outside the current collection or category | Leave the grid usable and remove that parameter using history replacement. |
 
 - Use `useSearchParams` as the source of truth for category and selection. Clone the query so unrelated parameters and their repeated values remain intact. A filter change pushes a history entry and clears `photoId` only if its photo will be hidden. Selecting **All** removes `category`.
 - Opening a photo from the grid pushes a URL entry with `photoId`. Selecting another photo while the view is open replaces that entry. Closing returns to the matching gallery entry when the app has recorded the opener and the remaining URL matches. For a deep link or an unverified history entry, remove `photoId` using history replacement. Browser Back and Forward use the selected URL entry directly.
-- Coordinate native dialog close events and URL updates so one action produces one history change. Open and close the dialog only when the URL-derived selection and native dialog state differ.
+- Coordinate native dialog close events and URL updates so one action produces one history change. Open and close the dialog only when the URL-derived selection and native dialog state differ. Focus the close button on open. After the URL clears the selection, restore focus to the original connected tile trigger, or to the collection heading when the user arrived by deep link.
 
 ## Component responsibilities
 
@@ -64,7 +64,7 @@ Each item has a stable, unique, case-sensitive URL-safe ID and belongs to one co
 | --- | --- |
 | `GalleryAppLayout` | Shared navigation, main landmark, and `Outlet`. |
 | `GalleryIndex` | Links to both collections. |
-| `PhotoGalleryLayout` | Resolves the collection, `category`, and `photoId`. Owns filter links, URL normalization, and the inline selected view. |
+| `PhotoGalleryLayout` | Resolves the collection, `category`, and `photoId`. Owns filter links, URL normalization, and the photo trigger and heading focus targets. |
 | `PhotoGrid` and `PhotoCard` | Render a responsive list of captioned photos with keyboard-operable selection links. |
 | `PhotoDialog` | Renders a native HTML `<dialog>` opened with `showModal()`. Provides an accessible title, a close control, and the selected image and caption. |
 | `NotFound` | Presents a clear recovery path for an unmatched route. |

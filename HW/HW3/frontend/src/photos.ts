@@ -13,6 +13,7 @@ export type Photo = {
   alt: string;
   caption?: string;
   thumbnail: ImageAsset;
+  fullImage?: ImageAsset;
 };
 
 const catalog: Omit<Photo, 'thumbnail'>[] = [

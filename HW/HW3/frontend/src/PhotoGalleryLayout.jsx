@@ -1,21 +1,30 @@
 // @ts-check
+import { useRef } from 'react';
 import { createPath, Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { categoryLabels, photos } from './photos';
+import PhotoDialog from './PhotoDialog.jsx';
 
 const collections = {
   photos: { title: 'Photos', description: 'Landscape photographs from the field archive.' },
   evidence: { title: 'Evidence', description: 'Illustrative field records for classroom use.' },
 };
 
-/** @param {{ photo: import('./photos').Photo, to: import('react-router').To, state: object, replace: boolean }} props */
-function PhotoCard({ photo, to, state, replace }) {
+/** @param {{ photo: import('./photos').Photo, to: import('react-router').To, state: object, replace: boolean,
+ * onActivate: (photoId: string, element: HTMLAnchorElement) => void }} props */
+function PhotoCard({ photo, to, state, replace, onActivate }) {
   const { src, width, height } = photo.thumbnail;
+
+  /** @param {import('react').MouseEvent<HTMLAnchorElement>} event */
+  function rememberTrigger(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    onActivate(photo.id, event.currentTarget);
+  }
 
   return (
     <figure className="photo-card" id={photo.id}>
       <img src={src} alt={photo.alt} width={width} height={height} decoding="async" />
       <figcaption>
-        <h2><Link to={to} state={state} replace={replace}>{photo.title}</Link></h2>
+        <h2><Link to={to} state={state} replace={replace} onClick={rememberTrigger} aria-haspopup="dialog">{photo.title}</Link></h2>
         {photo.caption && <p>{photo.caption}</p>}
       </figcaption>
     </figure>
@@ -27,6 +36,8 @@ export default function PhotoGalleryLayout({ collection }) {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const headingRef = useRef(/** @type {HTMLHeadingElement | null} */ (null));
+  const triggerRef = useRef(/** @type {import('./PhotoDialog.jsx').PhotoTrigger | null} */ (null));
   const { title, description } = collections[collection];
   const collectionPhotos = photos.filter((photo) => photo.collection === collection);
   const categories = [...new Set(collectionPhotos.map((photo) => photo.category))];
@@ -59,9 +70,10 @@ export default function PhotoGalleryLayout({ collection }) {
   closedParams.delete('photoId');
   const closedLocation = toLocation(closedParams);
   const openedFrom = location.state?.galleryPhotoOrigin;
+  const fromGallery = openedFrom === createPath(closedLocation);
 
   function closePhoto() {
-    if (openedFrom === createPath(closedLocation)) void navigate(-1);
+    if (fromGallery) void navigate(-1);
     else void navigate(closedLocation, { replace: true });
   }
 
@@ -69,7 +81,7 @@ export default function PhotoGalleryLayout({ collection }) {
     <section aria-labelledby="collection-title">
       {cleanParams.toString() !== searchParams.toString() && <Navigate to={toLocation(cleanParams)} replace />}
       <header className="collection-heading">
-        <h1 id="collection-title">{title}</h1>
+        <h1 id="collection-title" ref={headingRef} tabIndex={-1}>{title}</h1>
         <p>{description}</p>
       </header>
       <nav className="category-nav collection-nav" aria-label="Photo categories">
@@ -80,16 +92,6 @@ export default function PhotoGalleryLayout({ collection }) {
           </Link>
         ))}
       </nav>
-      {selectedPhoto && (
-        <section className="selected-photo" aria-labelledby="selected-photo-title">
-          <img src={selectedPhoto.thumbnail.src} alt={selectedPhoto.alt} width={selectedPhoto.thumbnail.width} height={selectedPhoto.thumbnail.height} />
-          <div className="selected-photo-details">
-            <h2 id="selected-photo-title">{selectedPhoto.title}</h2>
-            {selectedPhoto.caption && <p>{selectedPhoto.caption}</p>}
-            <button className="collection-link" type="button" onClick={closePhoto}>Close photo</button>
-          </div>
-        </section>
-      )}
       <ul className="photo-grid" role="list">
         {items.map((photo) => {
           const params = new URLSearchParams(cleanParams);
@@ -101,11 +103,13 @@ export default function PhotoGalleryLayout({ collection }) {
                 to={toLocation(params)}
                 replace={Boolean(selectedPhoto)}
                 state={{ galleryPhotoOrigin: selectedPhoto ? openedFrom : createPath(closedLocation) }}
+                onActivate={(photoId, element) => { triggerRef.current = { photoId, element }; }}
               />
             </li>
           );
         })}
       </ul>
+      <PhotoDialog photo={selectedPhoto} fromGallery={fromGallery} onRequestClose={closePhoto} triggerRef={triggerRef} headingRef={headingRef} />
     </section>
   );
 }

@@ -1,6 +1,6 @@
 # Production Multi-Route Photo & Evidence Gallery SPA
 
-WEB-LAB04 HW3 is a frontend-only npm project. Browse the photo collection at `/gallery` and the illustrative evidence collection at `/evidence`. The images are bundled with the project. See [TASK_DECOMPOSITION.md](TASK_DECOMPOSITION.md) for the route and planned dialog contracts.
+WEB-LAB04 HW3 is a frontend-only npm project. Browse the photo collection at `/gallery` and the illustrative evidence collection at `/evidence`. Photos open in a native lightbox. See [TASK_DECOMPOSITION.md](TASK_DECOMPOSITION.md) for the route and dialog contracts.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ npm run dev
 
 Open `http://localhost:5175`. In the same directory, run `npm test` for the route and gallery checks and `npm run build` for the TypeScript and Vite build.
 
-Use a category link to filter the current collection. For example, `/gallery?category=coast&photoId=tidal-inlet` opens Tidal inlet in the Coast collection. **Close photo** keeps the category filter. Use **All** to clear that filter.
+Use a category link to filter the current collection. For example, `/gallery?category=coast&photoId=tidal-inlet` opens Tidal inlet in the Coast collection. **Close photo** or Escape dismisses the lightbox and keeps the category filter. Use **All** to clear that filter.
 
 Record verified implementation failures in [AI_FAILURE_AUDIT.md](AI_FAILURE_AUDIT.md).
 

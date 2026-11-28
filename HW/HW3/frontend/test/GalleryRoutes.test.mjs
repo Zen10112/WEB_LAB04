@@ -64,9 +64,14 @@ test('a filtered direct URL shows matching cards and preserves unrelated query v
   assert.match(html, /href="\/gallery\?category=forest&amp;source=class&amp;tag=one&amp;tag=two"/);
 });
 
-test('a valid photo deep link renders an inline view without losing the category', async () => {
+test('a valid photo deep link renders a named native dialog with its photo and dismissal control', async () => {
   const html = await renderRoute('/evidence?category=water&photoId=stream-gauge');
-  assert.match(html, /<h2 id="selected-photo-title">Stream gauge<\/h2>/);
+  const dialog = html.match(/<dialog\b[\s\S]*?<\/dialog>/)?.[0] ?? '';
+  assert.match(dialog, /<dialog\b[^>]*aria-labelledby="selected-photo-title"[^>]*aria-describedby="selected-photo-caption"/);
+  assert.match(dialog, /<h2 id="selected-photo-title">Stream gauge<\/h2>/);
+  assert.match(dialog, /<p id="selected-photo-caption">Sample record of a water-level reference\.<\/p>/);
+  assert.match(dialog, /<img\b[^>]*src="\/media\/stream-gauge\.webp"[^>]*alt="[^"]+"/);
+  assert.match(dialog, /<form method="dialog">/);
   assert.match(html, /<button\b[^>]*>Close photo<\/button>/);
   assert.doesNotMatch(html, /id="soil-layers"/);
 });
