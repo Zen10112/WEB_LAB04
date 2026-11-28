@@ -21,3 +21,30 @@ No new verified AI-generated failures were identified. The four new contract tes
 - **Engineering fix** — Restore focus on the next animation frame after the URL clears the selection, and cancel the scheduled callback if the effect is superseded or unmounted.
 - **Verification** — All eight route tests and the TypeScript/Vite build passed. Chrome verified Tab and Shift+Tab stayed off background controls, Escape and the native close button preserved the query, Back/Forward and refresh synchronized the dialog, and closure returned focus to the tile or deep-link heading as appropriate.
 - **Status** — Detected & Fixed
+
+## HW3-02 — The browser tab title did not identify the current page
+
+- **Category** — [WCAG 2.2 SC 2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled)
+- **Affected files** — [index.html](frontend/index.html) and [GalleryApp.jsx](frontend/src/GalleryApp.jsx)
+- **Original AI output** — The HTML set a single `<title>Photo &amp; Evidence Gallery</title>` and the SPA did not update it as routes changed.
+- **Evidence** — Before the fix, Chrome reported `Photo & Evidence Gallery` on `/`, `/gallery`, `/evidence`, and `/missing`, despite different visible headings.
+- **Engineering fix** — Set the browser title for each route and retain the static title as the initial document fallback.
+- **Verification** — Chrome reported the expected title for each route on direct load and updated it during SPA navigation and browser Back.
+- **Status** — Detected & Fixed
+
+## HW3-03 — Enlarged page headings clipped or overflowed on a narrow viewport
+
+- **Category** — [WCAG 2.2 SC 1.4.4 Resize Text](https://www.w3.org/TR/WCAG22/#resize-text) and [SC 1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow)
+- **Affected file** — [gallery.css](frontend/src/gallery.css)
+- **Original AI output** — Large balanced headings had no wrap fallback for long words. The overview panel clipped overflowing content.
+- **Evidence** — At a 320 CSS px viewport with root font size set to 200%, Chrome measured an overview heading with `clientWidth: 168` and `scrollWidth: 330`. On Evidence, the document expanded to 362 CSS px.
+- **Engineering fix** — Use `overflow-wrap: anywhere` on page headings so long words can wrap when space runs out.
+- **Verification** — A repeat check found no horizontal overflow or oversized headings in the four page states and two open-dialog states at 320 CSS px with the enlarged root font.
+- **Status** — Detected & Fixed
+
+## Accessibility verification
+
+- `npm test` passed all eight tests. `npm run build` passed TypeScript and Vite.
+- In Chrome headless, axe-core 4.14.1 reported zero violations for WCAG 2.0–2.2 A/AA tagged rules across 12 scans. The scans covered Overview, Photos, Evidence, 404, and an open dialog in each collection at 1200 and 320 CSS px. Checks covered landmarks, headings, accessible names, and text contrast. The gallery has no icon-only controls.
+- Chrome keyboard checks verified the skip link, sequential Tab and Shift+Tab navigation, visible card focus, Enter to open each of the six cards, and Escape to close and restore trigger focus. The dialog exposed a name and description, focused its close button on entry, kept keyboard focus off the background, and restored focus to the collection heading after direct entry. The six image descriptions were reviewed against the rendered photos.
+- Manual checks still needed include screen-reader announcements and reading order, browser zoom and OS text settings on real devices, and visible focus and contrast in forced-colors mode. The automated results cover the tested states and do not establish WCAG 2.2 AA conformance.

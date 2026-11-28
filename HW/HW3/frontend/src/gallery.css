@@ -74,6 +74,7 @@ body { margin: 0; min-width: 0; }
   font: 700 clamp(2.35rem, 5vw, 4.4rem)/1.05 Georgia, serif;
   letter-spacing: -.035em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .overview-copy p, .collection-heading p { margin: .85rem 0 0; color: var(--muted); }

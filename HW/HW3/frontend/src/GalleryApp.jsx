@@ -1,7 +1,17 @@
 // @ts-check
+import { useEffect } from 'react';
 import { Link, NavLink, Outlet, Route, Routes } from 'react-router';
 import PhotoGalleryLayout from './PhotoGalleryLayout.jsx';
 import { photos } from './photos';
+
+/** @param {{ title: string, children: import('react').ReactNode }} props */
+function GalleryPage({ title, children }) {
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
+
+  return children;
+}
 
 function GalleryAppLayout() {
   return (
@@ -52,13 +62,15 @@ function NotFound() {
 }
 
 export default function GalleryApp() {
+  const siteTitle = 'Photo & Evidence Gallery';
+
   return (
     <Routes>
       <Route element={<GalleryAppLayout />}>
-        <Route index element={<GalleryIndex />} />
-        <Route path="gallery" element={<PhotoGalleryLayout collection="photos" />} />
-        <Route path="evidence" element={<PhotoGalleryLayout collection="evidence" />} />
-        <Route path="*" element={<NotFound />} />
+        <Route index element={<GalleryPage title={siteTitle}><GalleryIndex /></GalleryPage>} />
+        <Route path="gallery" element={<GalleryPage title={`Photos | ${siteTitle}`}><PhotoGalleryLayout collection="photos" /></GalleryPage>} />
+        <Route path="evidence" element={<GalleryPage title={`Evidence | ${siteTitle}`}><PhotoGalleryLayout collection="evidence" /></GalleryPage>} />
+        <Route path="*" element={<GalleryPage title={`Page not found | ${siteTitle}`}><NotFound /></GalleryPage>} />
       </Route>
     </Routes>
   );
