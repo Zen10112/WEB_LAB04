@@ -17,3 +17,28 @@
   text-align: left;
 }
 .fair-play thead { background: #e2edf5; }
+
+.appeal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.appeal-fields, .appeal-inspector, .appeal-sla {
+  background: white;
+  border: 1px solid #c8d2dd;
+  margin: 0 0 1rem;
+  padding: 1rem;
+  min-width: 0;
+}
+.appeal-field + .appeal-field { margin-top: 1rem; }
+.appeal-field label, .appeal-sla dt, .appeal-inspector figcaption { font-weight: 700; }
+.appeal-field :is(input, textarea, select) { box-sizing: border-box; width: 100%; font: inherit; padding: .4rem; }
+.appeal-field textarea { resize: vertical; }
+.appeal-hint, .appeal-error { margin: .35rem 0; }
+.appeal-error { color: #8c2030; }
+.appeal-inspector pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.appeal-sla dd { margin-inline-start: 0; }
+
+@media (max-width: 42rem) {
+  .appeal-layout { grid-template-columns: minmax(0, 1fr); }
+}

@@ -15,7 +15,9 @@ Open `http://127.0.0.1:5176`. Run `npm run build` to type-check and build, then 
 
 Open `/swipe` to play with the local demo profiles. Focus the deck for keyboard shortcuts or use the visible buttons. The queue resets on reload. Run `npm test` in the frontend to check deck state transitions.
 
-Open `/dossier/himass` or `/dossier/tanvuu` for fictional classroom dossiers. Slide 33 specifies how to derive the matrix. For this exercise, the assumed formula is **imposed days − recommended days**. Positive results indicate more days than recommended, negative results indicate fewer, and zero indicates a match. The formula is illustrative and has no official standing. The portal uses local samples until API integration.
+Open `/dossier/himass` or `/dossier/tanvuu` for fictional classroom dossiers. Slide 33 specifies how to derive the matrix. For this exercise, the assumed formula is **imposed days − recommended days**. Positive results indicate more days than recommended, negative results indicate fewer, and zero indicates a match. The formula is illustrative and has no official standing.
+
+The dossier and matrix use local samples. The appeal form sends submissions to the local API and gets the deadline and server clock for the selected player from that API. Returning to a visible tab refreshes the clock without clearing the draft. The frontend defaults to `http://127.0.0.1:3004`. Copy `frontend/.env.example` to `frontend/.env` to change it. The frontend tests simulate API responses and visibility changes.
 
 ## Start the backend
 

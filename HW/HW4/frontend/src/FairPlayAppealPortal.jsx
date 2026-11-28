@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
+import AppealPanel from './AppealPanel.jsx';
 import { computeMatrix, dossiers } from './dossiers.js';
 import './fair-play.css';
 
@@ -51,5 +52,11 @@ function DossierView({ dossierData }) {
 export default function FairPlayAppealPortal({ notFound }) {
   const { playerID } = useParams();
   const dossierData = playerID ? dossiers.get(playerID) : undefined;
-  return dossierData ? <DossierView dossierData={dossierData} /> : notFound;
+  if (!playerID || !dossierData) return notFound;
+  return (
+    <>
+      <DossierView dossierData={dossierData} />
+      <AppealPanel key={playerID} playerID={playerID} />
+    </>
+  );
 }
