@@ -30,9 +30,14 @@ export default function PhotoDialog({ photo, fromGallery, onRequestClose, trigge
     if (dialog.open) dialog.close();
     const opener = returnFocus.current;
     if (opener !== undefined) {
+      const focusAtClose = document.activeElement;
       // Let the browser finish history traversal and any fragment-driven focus first.
       const frame = window.requestAnimationFrame(() => {
         returnFocus.current = undefined;
+        const activeElement = document.activeElement;
+        const main = headingRef.current?.closest('main');
+        // Keep focus if the user has already moved to another control.
+        if (activeElement !== focusAtClose && activeElement !== document.body && activeElement !== main) return;
         (opener?.isConnected ? opener : headingRef.current)?.focus();
       });
       return () => window.cancelAnimationFrame(frame);
