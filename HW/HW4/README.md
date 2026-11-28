@@ -1,6 +1,6 @@
 # WEB-LAB04 Homework 4
 
-HW4 combines **Swipe Deck — Hẹn hò nhưng không yêu** and **FairPlay Appeal Portal — Himass & TanVuu** in one standalone application. The shared React Router layout links to the playable Swipe Deck and dossier placeholders. The remaining behavior is specified in [TASK_DECOMPOSITION.md](TASK_DECOMPOSITION.md).
+HW4 combines **Swipe Deck — Hẹn hò nhưng không yêu** and **FairPlay Appeal Portal — Himass & TanVuu** in one standalone application. The shared React Router layout links to the playable Swipe Deck and both dossiers. The remaining behavior is specified in [TASK_DECOMPOSITION.md](TASK_DECOMPOSITION.md).
 
 ## Start the frontend
 
@@ -14,6 +14,8 @@ npm run dev
 Open `http://127.0.0.1:5176`. Run `npm run build` to type-check and build, then `npm run preview` to serve the build at `http://127.0.0.1:4176`.
 
 Open `/swipe` to play with the local demo profiles. Focus the deck for keyboard shortcuts or use the visible buttons. The queue resets on reload. Run `npm test` in the frontend to check deck state transitions.
+
+Open `/dossier/himass` or `/dossier/tanvuu` for fictional classroom dossiers. Slide 33 specifies how to derive the matrix. For this exercise, the assumed formula is **imposed days − recommended days**. Positive results indicate more days than recommended, negative results indicate fewer, and zero indicates a match. The formula is illustrative and has no official standing. The portal uses local samples until API integration.
 
 ## Start the backend
 

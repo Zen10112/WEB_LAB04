@@ -1,10 +1,7 @@
-import { Link, NavLink, Outlet, Route, Routes, useParams } from 'react-router';
+import { Link, NavLink, Outlet, Route, Routes } from 'react-router';
+import FairPlayAppealPortal from './FairPlayAppealPortal.jsx';
 import SwipeDeck from './SwipeDeck.jsx';
-
-const players = new Map([
-  ['himass', 'Himass'],
-  ['tanvuu', 'TanVuu'],
-]);
+import { dossiers } from './dossiers.js';
 
 function AppLayout() {
   return (
@@ -14,8 +11,8 @@ function AppLayout() {
         <nav className="site-nav" aria-label="Main navigation">
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/swipe">Swipe Deck</NavLink>
-          {Array.from(players, ([id, name]) => (
-            <NavLink key={id} to={`/dossier/${id}`}>{name}</NavLink>
+          {Array.from(dossiers, ([id, { displayName }]) => (
+            <NavLink key={id} to={`/dossier/${id}`}>{displayName}</NavLink>
           ))}
         </nav>
       </header>
@@ -35,20 +32,6 @@ function NotFound() {
   );
 }
 
-function DossierPlaceholder() {
-  const { playerID } = useParams();
-  const name = playerID && players.get(playerID);
-
-  if (!name) return <NotFound />;
-
-  return (
-    <>
-      <h1>{name} dossier</h1>
-      <p>FairPlay Appeal Portal · Illustrative case study</p>
-    </>
-  );
-}
-
 export default function App() {
   return (
     <Routes>
@@ -60,7 +43,7 @@ export default function App() {
           </>
         } />
         <Route path="swipe" element={<SwipeDeck />} />
-        <Route path="dossier/:playerID" element={<DossierPlaceholder />} />
+        <Route path="dossier/:playerID" element={<FairPlayAppealPortal notFound={<NotFound />} />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

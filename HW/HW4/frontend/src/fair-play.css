@@ -1,0 +1,19 @@
+.fair-play dl,
+.fair-play table {
+  background: white;
+  border: 1px solid #c8d2dd;
+}
+
+.fair-play dl { padding: 1rem; }
+.fair-play dt { font-weight: 700; }
+.fair-play dd { margin: 0 0 .75rem; }
+.fair-play dd:last-child { margin-bottom: 0; }
+.matrix-scroll { overflow-x: auto; }
+.fair-play table { width: 100%; border-collapse: collapse; }
+.fair-play caption { text-align: left; font-weight: 700; margin-bottom: .5rem; }
+.fair-play :is(th, td) {
+  padding: .5rem;
+  border: 1px solid #c8d2dd;
+  text-align: left;
+}
+.fair-play thead { background: #e2edf5; }
