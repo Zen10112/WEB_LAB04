@@ -1,20 +1,21 @@
 // @ts-check
-import { photos } from './photos';
+import { createPath, Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { categoryLabels, photos } from './photos';
 
 const collections = {
   photos: { title: 'Photos', description: 'Landscape photographs from the field archive.' },
   evidence: { title: 'Evidence', description: 'Illustrative field records for classroom use.' },
 };
 
-/** @param {{ photo: import('./photos').Photo }} props */
-function PhotoCard({ photo }) {
+/** @param {{ photo: import('./photos').Photo, to: import('react-router').To, state: object, replace: boolean }} props */
+function PhotoCard({ photo, to, state, replace }) {
   const { src, width, height } = photo.thumbnail;
 
   return (
     <figure className="photo-card" id={photo.id}>
       <img src={src} alt={photo.alt} width={width} height={height} decoding="async" />
       <figcaption>
-        <h2>{photo.title}</h2>
+        <h2><Link to={to} state={state} replace={replace}>{photo.title}</Link></h2>
         {photo.caption && <p>{photo.caption}</p>}
       </figcaption>
     </figure>
@@ -23,17 +24,87 @@ function PhotoCard({ photo }) {
 
 /** @param {{ collection: import('./photos').Collection }} props */
 export default function PhotoGalleryLayout({ collection }) {
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const { title, description } = collections[collection];
-  const items = photos.filter((photo) => photo.collection === collection);
+  const collectionPhotos = photos.filter((photo) => photo.collection === collection);
+  const categories = [...new Set(collectionPhotos.map((photo) => photo.category))];
+  const requestedCategory = searchParams.get('category');
+  const category = searchParams.getAll('category').length === 1
+    ? categories.find((value) => value === requestedCategory) : undefined;
+  const selectedPhotoId = searchParams.get('photoId');
+  const items = category ? collectionPhotos.filter((photo) => photo.category === category) : collectionPhotos;
+  const selectedPhoto = searchParams.getAll('photoId').length === 1
+    ? items.find((photo) => photo.id === selectedPhotoId) : undefined;
+  const cleanParams = new URLSearchParams(searchParams);
+  if (!category) cleanParams.delete('category');
+  if (!selectedPhoto) cleanParams.delete('photoId');
+
+  /** @param {URLSearchParams} params */
+  function toLocation(params) {
+    return { pathname: location.pathname, search: params.toString(), hash: location.hash };
+  }
+
+  /** @param {import('./photos').Category | undefined} nextCategory */
+  function categoryLocation(nextCategory) {
+    const params = new URLSearchParams(cleanParams);
+    if (nextCategory) params.set('category', nextCategory);
+    else params.delete('category');
+    if (nextCategory && selectedPhoto?.category !== nextCategory) params.delete('photoId');
+    return toLocation(params);
+  }
+
+  const closedParams = new URLSearchParams(cleanParams);
+  closedParams.delete('photoId');
+  const closedLocation = toLocation(closedParams);
+  const openedFrom = location.state?.galleryPhotoOrigin;
+
+  function closePhoto() {
+    if (openedFrom === createPath(closedLocation)) void navigate(-1);
+    else void navigate(closedLocation, { replace: true });
+  }
 
   return (
     <section aria-labelledby="collection-title">
+      {cleanParams.toString() !== searchParams.toString() && <Navigate to={toLocation(cleanParams)} replace />}
       <header className="collection-heading">
         <h1 id="collection-title">{title}</h1>
         <p>{description}</p>
       </header>
+      <nav className="category-nav collection-nav" aria-label="Photo categories">
+        <Link to={categoryLocation(undefined)} aria-current={category ? undefined : 'true'}>All</Link>
+        {categories.map((value) => (
+          <Link key={value} to={categoryLocation(value)} aria-current={category === value ? 'true' : undefined}>
+            {categoryLabels[value]}
+          </Link>
+        ))}
+      </nav>
+      {selectedPhoto && (
+        <section className="selected-photo" aria-labelledby="selected-photo-title">
+          <img src={selectedPhoto.thumbnail.src} alt={selectedPhoto.alt} width={selectedPhoto.thumbnail.width} height={selectedPhoto.thumbnail.height} />
+          <div className="selected-photo-details">
+            <h2 id="selected-photo-title">{selectedPhoto.title}</h2>
+            {selectedPhoto.caption && <p>{selectedPhoto.caption}</p>}
+            <button className="collection-link" type="button" onClick={closePhoto}>Close photo</button>
+          </div>
+        </section>
+      )}
       <ul className="photo-grid" role="list">
-        {items.map((photo) => <li key={photo.id}><PhotoCard photo={photo} /></li>)}
+        {items.map((photo) => {
+          const params = new URLSearchParams(cleanParams);
+          params.set('photoId', photo.id);
+          return (
+            <li key={photo.id}>
+              <PhotoCard
+                photo={photo}
+                to={toLocation(params)}
+                replace={Boolean(selectedPhoto)}
+                state={{ galleryPhotoOrigin: selectedPhoto ? openedFrom : createPath(closedLocation) }}
+              />
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

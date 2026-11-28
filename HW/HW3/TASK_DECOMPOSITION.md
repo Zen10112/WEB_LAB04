@@ -11,8 +11,8 @@ Follow **Contract → Fail Test → Implement → Refactor**. Define observable 
 | Path | Screen | Behavior |
 | --- | --- | --- |
 | `/` | Gallery index | Provides links to the photo and evidence collections. |
-| `/gallery` | Photo collection | Renders photo cards. The later URL and dialog tasks will open a selected photo using `?photoId=`. |
-| `/evidence` | Evidence collection | Renders illustrative evidence cards. The later URL and dialog tasks will use the same query contract. |
+| `/gallery` | Photo collection | Filters photo cards by `category` and shows the selection from `photoId` inline. |
+| `/evidence` | Evidence collection | Uses the same query contract for illustrative evidence cards. |
 | `*` | Not found | Provides a recovery link to the index. |
 
 Use a shared layout with React Router v7 `NavLink` and `Outlet`. Gallery links and direct URLs should resolve to the same route. Local dev and preview should serve the SPA entry point on a direct visit or refresh of either collection path.
@@ -21,6 +21,7 @@ Use a shared layout with React Router v7 `NavLink` and `Outlet`. Gallery links a
 
 ```ts
 type Collection = 'photos' | 'evidence';
+type Category = 'mountains' | 'coast' | 'forest' | 'wayfinding' | 'water' | 'soil';
 
 type ImageAsset = {
   src: string;
@@ -31,6 +32,7 @@ type ImageAsset = {
 type Photo = {
   id: string;
   collection: Collection;
+  category: Category;
   title: string;
   alt: string;
   caption?: string;
@@ -45,12 +47,15 @@ Each item has a stable, unique, case-sensitive URL-safe ID and belongs to one co
 
 | Query state | Expected behavior |
 | --- | --- |
-| `photoId` absent | Render the collection with the dialog closed. |
-| Exactly one `photoId` matches an item in the current collection | Open that item. Direct visits, refreshes, and browser Back/Forward restore the selection from the URL. |
-| `photoId` is empty, duplicated, unknown, or belongs to another collection | Keep the collection usable and the dialog closed. Remove only `photoId` with a history replacement. |
+| `category` absent | Display all items in the current collection. |
+| A single recognized `category` | Filter this collection. Photos uses `mountains`, `coast`, and `forest`. Evidence uses `wayfinding`, `water`, and `soil`. |
+| `category` is empty, duplicated, or unavailable in this collection | Display all items in this collection and remove that parameter using history replacement. |
+| `photoId` absent | Render the collection without a selected photo view. |
+| Exactly one `photoId` matches an item visible in the current collection and category | Show that item inline. Direct visits, refreshes, and browser Back/Forward restore the selection from the URL. |
+| `photoId` is empty, duplicated, unknown, or outside the current collection or category | Leave the grid usable and remove that parameter using history replacement. |
 
-- Use `useSearchParams` as the source of truth for selection. Clone and update the query so unrelated parameters remain intact.
-- Activating a tile pushes a URL entry with `photoId`. Closing returns to the matching gallery entry when the app has recorded that the previous entry came from that tile activation. For a deep link or an unverified history entry, remove `photoId` using history replacement. A browser Back or Forward action uses the resulting URL directly.
+- Use `useSearchParams` as the source of truth for category and selection. Clone the query so unrelated parameters and their repeated values remain intact. A filter change pushes a history entry and clears `photoId` only if its photo will be hidden. Selecting **All** removes `category`.
+- Opening a photo from the grid pushes a URL entry with `photoId`. Selecting another photo while the view is open replaces that entry. Closing returns to the matching gallery entry when the app has recorded the opener and the remaining URL matches. For a deep link or an unverified history entry, remove `photoId` using history replacement. Browser Back and Forward use the selected URL entry directly.
 - Coordinate native dialog close events and URL updates so one action produces one history change. Open and close the dialog only when the URL-derived selection and native dialog state differ.
 
 ## Component responsibilities
@@ -59,8 +64,8 @@ Each item has a stable, unique, case-sensitive URL-safe ID and belongs to one co
 | --- | --- |
 | `GalleryAppLayout` | Shared navigation, main landmark, and `Outlet`. |
 | `GalleryIndex` | Links to both collections. |
-| `PhotoGalleryLayout` | Selects the route's collection. In the URL and dialog tasks, it will resolve `photoId`, own URL updates, and coordinate focus. |
-| `PhotoGrid` and `PhotoCard` | Render a responsive list of captioned photos. The later dialog task adds keyboard-operable triggers. |
+| `PhotoGalleryLayout` | Resolves the collection, `category`, and `photoId`. Owns filter links, URL normalization, and the inline selected view. |
+| `PhotoGrid` and `PhotoCard` | Render a responsive list of captioned photos with keyboard-operable selection links. |
 | `PhotoDialog` | Renders a native HTML `<dialog>` opened with `showModal()`. Provides an accessible title, a close control, and the selected image and caption. |
 | `NotFound` | Presents a clear recovery path for an unmatched route. |
 
@@ -70,7 +75,7 @@ Each item has a stable, unique, case-sensitive URL-safe ID and belongs to one co
 | --- | --- | --- |
 | 1. Route architecture | Implement shared layout, index, both collection paths, and the fallback. | Direct URLs and refreshes render the correct screen. Navigation exposes the current route. |
 | 2. Photo gallery | Add the local catalog, thumbnail metadata, and responsive collections. | Each collection shows its own cards with meaningful image alternatives. Every thumbnail loads from the local app. |
-| 3. URL synchronization | Resolve `photoId` with `useSearchParams` and establish navigation history. | A valid deep link selects its photo. A bad ID leaves the grid usable and preserves unrelated query parameters. |
+| 3. URL synchronization | Resolve `category` and `photoId` with `useSearchParams` and establish navigation history. | A valid deep link filters the gallery and selects its photo. Invalid values leave the grid usable and preserve unrelated query parameters. |
 | 4. Native dialog | Synchronize `showModal()`, Escape, and the close button with the URL. | Opening, closing, Back/Forward, and refresh produce the expected selection without extra history entries. |
 | 5. Accessibility | Verify keyboard operation and WCAG 2.2 AA concerns in the gallery and dialog. | The modal has an accessible name, contains sequential focus while open, and restores focus to the trigger or a gallery heading on direct entry. |
 | 6. Performance | Measure the Vite build and image loading. Size images, load offscreen thumbnails lazily, and defer full images until selected. Evaluate route splitting if the build warrants it. | Network checks show that initial gallery loads defer full-size assets. Thumbnail dimensions reserve their space. |

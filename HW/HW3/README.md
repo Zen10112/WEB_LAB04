@@ -15,6 +15,8 @@ npm run dev
 
 Open `http://localhost:5175`. In the same directory, run `npm test` for the route and gallery checks and `npm run build` for the TypeScript and Vite build.
 
+Use a category link to filter the current collection. For example, `/gallery?category=coast&photoId=tidal-inlet` opens Tidal inlet in the Coast collection. **Close photo** keeps the category filter. Use **All** to clear that filter.
+
 Record verified implementation failures in [AI_FAILURE_AUDIT.md](AI_FAILURE_AUDIT.md).
 
 ## Sample images

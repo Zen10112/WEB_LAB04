@@ -53,3 +53,38 @@ test('an unmatched route renders 404 with a return link', async () => {
   assert.match(html, /<a\b[^>]*href="\/"[^>]*>Back to overview<\/a>/);
   assert.doesNotMatch(html, /aria-current="page"/);
 });
+
+test('a filtered direct URL shows matching cards and preserves unrelated query values on links', async () => {
+  const html = await renderRoute('/gallery?category=coast&source=class&tag=one&tag=two');
+  assert.match(html, /<nav\b[^>]*aria-label="Photo categories"/);
+  assert.match(html, /aria-current="true"[^>]*>Coast<\/a>/);
+  assert.match(html, /id="tidal-inlet"/);
+  assert.doesNotMatch(html, /id="cedar-canopy"/);
+  assert.match(html, /href="\/gallery\?category=coast&amp;source=class&amp;tag=one&amp;tag=two&amp;photoId=tidal-inlet"/);
+  assert.match(html, /href="\/gallery\?category=forest&amp;source=class&amp;tag=one&amp;tag=two"/);
+});
+
+test('a valid photo deep link renders an inline view without losing the category', async () => {
+  const html = await renderRoute('/evidence?category=water&photoId=stream-gauge');
+  assert.match(html, /<h2 id="selected-photo-title">Stream gauge<\/h2>/);
+  assert.match(html, /<button\b[^>]*>Close photo<\/button>/);
+  assert.doesNotMatch(html, /id="soil-layers"/);
+});
+
+test('changing filters only retains a photo while it is visible', async () => {
+  const html = await renderRoute('/gallery?category=coast&photoId=tidal-inlet&source=class');
+  assert.match(html, /href="\/gallery\?photoId=tidal-inlet&amp;source=class"/);
+  assert.match(html, /href="\/gallery\?category=forest&amp;source=class"/);
+});
+
+test('invalid and duplicated parameters leave the gallery usable and suppress invalid selection', async () => {
+  for (const [query, count] of [
+    ['category=wrong&category=coast&photoId=tidal-inlet&photoId=cedar-canopy', 3],
+    ['category=coast&photoId=cedar-canopy', 1],
+    ['category=&photoId=trail-marker', 3],
+  ]) {
+    const html = await renderRoute(`/gallery?${query}`);
+    assert.equal([...html.matchAll(/<figure\b/g)].length, count);
+    assert.doesNotMatch(html, /selected-photo-title/);
+  }
+});
