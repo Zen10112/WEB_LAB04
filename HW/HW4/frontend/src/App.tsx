@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, Route, Routes, useParams } from 'react-router';
+import SwipeDeck from './SwipeDeck.jsx';
 
 const players = new Map([
   ['himass', 'Himass'],
@@ -58,12 +59,7 @@ export default function App() {
             <p>Choose the Swipe Deck or a FairPlay dossier from the navigation.</p>
           </>
         } />
-        <Route path="swipe" element={
-          <>
-            <h1>Swipe Deck</h1>
-            <p lang="vi">Hẹn hò nhưng không yêu</p>
-          </>
-        } />
+        <Route path="swipe" element={<SwipeDeck />} />
         <Route path="dossier/:playerID" element={<DossierPlaceholder />} />
         <Route path="*" element={<NotFound />} />
       </Route>

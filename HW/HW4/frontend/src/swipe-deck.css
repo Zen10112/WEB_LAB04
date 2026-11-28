@@ -1,0 +1,46 @@
+.swipe-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.swipe-panel {
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #c8d2dd;
+  border-radius: .75rem;
+}
+
+.swipe-panel h2, .swipe-card h3 { margin-top: 0; }
+.swipe-card { margin: 0; touch-action: pan-y pinch-zoom; }
+.swipe-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 35%;
+  border-radius: .5rem;
+  background: #e2edf5;
+}
+.swipe-card > div { padding-block: .75rem; }
+.swipe-card p { margin-bottom: 0; }
+
+.swipe-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.swipe-controls button {
+  min-height: 2.75rem;
+  padding: .5rem .85rem;
+  border: 1px solid #22578b;
+  border-radius: .4rem;
+  background: #eef5fc;
+  color: #123b62;
+  font: inherit;
+  cursor: pointer;
+}
+.swipe-controls button[aria-disabled="true"] { background: #f4f6f9; color: #515b68; cursor: default; }
+.swipe-stats { display: flex; flex-wrap: wrap; gap: 1rem; }
+.swipe-stats dd { margin-inline-start: 0; font-size: 1.5rem; font-weight: 700; }
+
+@media (max-width: 42rem) {
+  .swipe-layout { grid-template-columns: minmax(0, 1fr); }
+}

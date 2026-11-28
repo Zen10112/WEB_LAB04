@@ -1,6 +1,6 @@
 # WEB-LAB04 Homework 4
 
-HW4 combines **Swipe Deck — Hẹn hò nhưng không yêu** and **FairPlay Appeal Portal — Himass & TanVuu** in one standalone application. This scaffold includes the shared React Router layout, placeholder screens, and an Express process. The future behavior is specified in [TASK_DECOMPOSITION.md](TASK_DECOMPOSITION.md).
+HW4 combines **Swipe Deck — Hẹn hò nhưng không yêu** and **FairPlay Appeal Portal — Himass & TanVuu** in one standalone application. The shared React Router layout links to the playable Swipe Deck and dossier placeholders. The remaining behavior is specified in [TASK_DECOMPOSITION.md](TASK_DECOMPOSITION.md).
 
 ## Start the frontend
 
@@ -12,6 +12,8 @@ npm run dev
 ```
 
 Open `http://127.0.0.1:5176`. Run `npm run build` to type-check and build, then `npm run preview` to serve the build at `http://127.0.0.1:4176`.
+
+Open `/swipe` to play with the local demo profiles. Focus the deck for keyboard shortcuts or use the visible buttons. The queue resets on reload. Run `npm test` in the frontend to check deck state transitions.
 
 ## Start the backend scaffold
 
